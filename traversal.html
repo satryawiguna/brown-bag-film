@@ -52,71 +52,30 @@
     <div id="bfs" class="tree"></div>
 
     <script>
-      const data = [
-        {
-          type: "folder",
-          name: "Episode123",
-          children: [
-            {
-              type: "folder",
-              name: "Shot045",
-              children: [
-                {
-                  type: "folder",
-                  name: "Scenes",
-                  children: [
-                    { type: "file", name: "Episode123_Shot045_V001.mov" },
-                    { type: "file", name: "Episode123_Shot045_V002.mov" },
-                    { type: "file", name: "Episode123_Shot045_V003.mov" },
-                  ],
-                },
-                { type: "file", name: "Readme.md" },
-              ],
-            },
-          ],
-        },
-        {
-          type: "folder",
-          name: "Episode678",
-          children: [
-            {
-              type: "folder",
-              name: "Shot009",
-              children: [
-                {
-                  type: "folder",
-                  name: "Scenes",
-                  children: [
-                    { type: "file", name: "Episode678_Shot009_V001.mov" },
-                  ],
-                },
-                { type: "file", name: "Readme.md" },
-              ],
-            },
-          ],
-        },
-        {
-          type: "folder",
-          name: "Episode456",
-          children: [
-            {
-              type: "folder",
-              name: "Shot101",
-              children: [
-                {
-                  type: "folder",
-                  name: "Scenes",
-                  children: [
-                    { type: "file", name: "Episode456_Shot101_V001.mov" },
-                  ],
-                },
-                { type: "file", name: "Readme.md" },
-              ],
-            },
-          ],
-        },
-      ];
+      const DATA_URL = "data/data.json";
 
+      async function loadData(url) {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`Could not load ${url} (HTTP ${response.status})`);
+        }
+        return response.json();
+      }
+
+      function showError(message) {
+        for (const id of ["dfs", "bfs"]) {
+          const box = document.getElementById(id);
+          box.innerHTML = "";
+          const div = document.createElement("div");
+          div.className = "error";
+          div.textContent = message;
+          box.appendChild(div);
+        }
+      }
+
+      // ---------------------------------------------------------------
+      // Helper: build one line of output
+      // ---------------------------------------------------------------
       function createLine(text, isFolder, depth) {
         const div = document.createElement("div");
         div.className = isFolder ? "folder" : "file";
@@ -125,6 +84,9 @@
         return div;
       }
 
+      // ---------------------------------------------------------------
+      // DFS
+      // ---------------------------------------------------------------
       function depthFirst(nodes, depth, container) {
         for (const node of nodes) {
           const isFolder = node.type === "folder";
@@ -136,6 +98,9 @@
         }
       }
 
+      // ---------------------------------------------------------------
+      // BFS
+      // ---------------------------------------------------------------
       function breadthFirst(nodes, container) {
         const queue = nodes.map((node) => ({ node, depth: 0, path: "" }));
         let currentDepth = -1;
@@ -167,8 +132,28 @@
         }
       }
 
-      depthFirst(data, 0, document.getElementById("dfs"));
-      breadthFirst(data, document.getElementById("bfs"));
+      // ---------------------------------------------------------------
+      // Load the JSON, then run both traversals
+      // ---------------------------------------------------------------
+      async function main() {
+        try {
+          const data = await loadData(DATA_URL);
+          const dfsBox = document.getElementById("dfs");
+          const bfsBox = document.getElementById("bfs");
+          dfsBox.textContent = "";
+          bfsBox.textContent = "";
+          depthFirst(data, 0, dfsBox);
+          breadthFirst(data, bfsBox);
+        } catch (error) {
+          console.error(error);
+          showError(
+            error.message +
+              ". Open this page through a web server, not as a file:// URL.",
+          );
+        }
+      }
+
+      main();
     </script>
   </body>
 </html>
